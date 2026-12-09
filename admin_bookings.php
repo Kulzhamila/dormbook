@@ -108,7 +108,7 @@ $offset = ($page - 1) * $perPage;
 
 $stmt = $pdo->prepare(
     "SELECT b.*, u.full_name, u.email, u.phone,
-            r.room_number, r.free_places, d.name AS dorm_name"
+            r.room_number, r.free_places, r.price_per_month, d.name AS dorm_name"
     . $from . $where
     . " ORDER BY " . $sortOptions[$sort][1]
     . " LIMIT " . $perPage . " OFFSET " . $offset
@@ -145,6 +145,7 @@ include "header.php";
     <div class="admin-tabs">
         <a href="admin_rooms.php">Бөлмелер</a>
         <a href="admin_bookings.php" class="active">Өтінімдер</a>
+        <a href="admin_benefits.php">Жеңілдіктер</a>
     </div>
 
     <?php if ($message !== ""): ?>
@@ -210,6 +211,7 @@ include "header.php";
                         <th>Студент</th>
                         <th>Бөлме</th>
                         <th>Мерзімі</th>
+                        <th>Айына</th>
                         <th>Жіберілген</th>
                         <th>Мәртебе</th>
                         <th>Әрекет</th>
@@ -230,6 +232,12 @@ include "header.php";
                                 <?= date("d.m.Y", strtotime($b["start_date"])) ?> —
                                 <?= date("d.m.Y", strtotime($b["end_date"])) ?>
                             </td>
+                            <td>
+                                <?= number_format($b["monthly_price"] ?? $b["price_per_month"], 0, ".", " ") ?> ₸
+                                <?php if ($b["discount"] > 0): ?>
+                                    <br><small>−<?= (int) $b["discount"] ?>% жеңілдік</small>
+                                <?php endif; ?>
+                            </td>
                             <td><?= date("d.m.Y H:i", strtotime($b["created_at"])) ?></td>
                             <td>
                                 <span class="badge <?= $b["status"] ?>"><?= $statusNames[$b["status"]] ?></span>
@@ -237,6 +245,7 @@ include "header.php";
                             <td class="actions">
                                 <?php if ($b["status"] === "pending"): ?>
                                     <form method="POST" action="admin_bookings.php<?= htmlspecialchars(pageUrl($page, $filters)) ?>">
+                                        <?= csrfField() ?>
                                         <input type="hidden" name="booking_id" value="<?= (int) $b["id"] ?>">
                                         <button type="submit" name="action" value="approve" class="approve-btn">Мақұлдау</button>
                                         <button type="submit" name="action" value="reject" class="cancel-btn">Қабылдамау</button>

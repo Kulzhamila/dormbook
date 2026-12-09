@@ -1,0 +1,4 @@
+# Жүктелген құжаттар репозиторийге түспейді
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep

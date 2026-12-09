@@ -1,9 +1,7 @@
 <?php
 // Әкімші беттерін қорғау.
 // Қолдану: require_once "auth.php"; requireAdmin();
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once "security.php";   // қауіпсіз сессия және e(), csrfField() функциялары
 
 function requireAdmin() {
     // Жүйеге кірмеген болса — кіру бетіне

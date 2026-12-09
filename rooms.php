@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "security.php";   // сессия, CSRF, XSS қорғауы (14-апта)
 require_once "db.php";
 
 $message = "";
@@ -10,6 +10,20 @@ function isValidDate($date) {
     $d = DateTime::createFromFormat("Y-m-d", $date);
     return $d && $d->format("Y-m-d") === $date;
 }
+
+// 14-апта: кірген студенттің жынысы мен расталған жеңілдігі
+$me = null;
+if (isset($_SESSION["user_id"])) {
+    $stmt = $pdo->prepare(
+        "SELECT u.gender, u.role, u.benefit_status, b.name AS benefit_name, b.discount
+         FROM users u JOIN benefits b ON b.id = u.benefit_id
+         WHERE u.id = ?"
+    );
+    $stmt->execute([$_SESSION["user_id"]]);
+    $me = $stmt->fetch() ?: null;
+}
+// Жеңілдік тек әкімші құжатты растағаннан кейін ғана қолданылады
+$myDiscount = ($me && $me["benefit_status"] === "approved") ? (int) $me["discount"] : 0;
 
 // ---------- 1. Брондау формасын өңдеу ($_POST) ----------
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -34,7 +48,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($endDate <= $startDate) {
         $message = "Аяқталу күні басталу күнінен кейін болуы керек.";
     } else {
-        $stmt = $pdo->prepare("SELECT room_number, free_places FROM rooms WHERE id = ?");
+        $stmt = $pdo->prepare(
+            "SELECT r.room_number, r.free_places, r.price_per_month, d.gender
+             FROM rooms r JOIN dormitories d ON d.id = r.dormitory_id
+             WHERE r.id = ?"
+        );
         $stmt->execute([$roomId]);
         $room = $stmt->fetch();
 
@@ -42,6 +60,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "Бөлме табылмады.";
         } elseif ($room["free_places"] <= 0) {
             $message = "Бұл бөлмеде бос орын жоқ.";
+        } elseif ($me === null || $me["role"] !== "student") {
+            $message = "Бөлмені тек студент брондай алады.";
+        } elseif ($room["gender"] !== $me["gender"]) {
+            // 14-апта: қыздар — қыздар жатақханасына, ұлдар — ұлдар жатақханасына
+            $message = "Бұл жатақхана тек " . mb_strtolower(GENDERS[$room["gender"]]) . "ға арналған.";
         } else {
             // Бір бөлмеге екі рет өтінім жібермеу үшін тексеру
             $check = $pdo->prepare(
@@ -53,14 +76,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($check->fetchColumn() > 0) {
                 $message = "Сіз бұл бөлмеге өтінім жіберіп қойғансыз.";
             } else {
+                // 14-апта: бағаны жеңілдікпен есептеп, өтінімге сақтаймыз
+                $monthlyPrice = discountedPrice($room["price_per_month"], $myDiscount);
+
                 $insert = $pdo->prepare(
-                    "INSERT INTO bookings (user_id, room_id, start_date, end_date)
-                     VALUES (?, ?, ?, ?)"
+                    "INSERT INTO bookings (user_id, room_id, start_date, end_date, discount, monthly_price)
+                     VALUES (?, ?, ?, ?, ?, ?)"
                 );
-                $insert->execute([$_SESSION["user_id"], $roomId, $startDate, $endDate]);
+                $insert->execute([$_SESSION["user_id"], $roomId, $startDate, $endDate, $myDiscount, $monthlyPrice]);
 
                 $messageType = "success";
                 $message = "№" . $room["room_number"] . " бөлмесіне өтінім жіберілді! "
+                         . "Айлық төлем: " . number_format($monthlyPrice, 0, ".", " ") . " ₸. "
                          . "Мәртебесін жеке кабинеттен көре аласыз.";
             }
         }
@@ -74,6 +101,18 @@ $search = trim($_GET["search"] ?? "");
 $type = $_GET["type"] ?? "";
 $dormId = (int) ($_GET["dorm"] ?? 0);
 $freeOnly = isset($_GET["free"]);
+
+// 14-апта: жыныс сүзгісі. Студент кірсе, әдепкіде өз жынысының жатақханалары көрсетіледі
+if (isset($_GET["gender"])) {
+    $gender = $_GET["gender"];
+} elseif ($me && $me["role"] === "student") {
+    $gender = $me["gender"];
+} else {
+    $gender = "";
+}
+if (!isset(GENDERS[$gender])) {
+    $gender = "";
+}
 $sort = $_GET["sort"] ?? "number";
 
 // Сұрыптау түрлері: тек осы тізімдегі мәндерге рұқсат (SQL-инъекциядан қорғау)
@@ -113,6 +152,11 @@ if ($freeOnly) {
     $where .= " AND r.free_places > 0";
 }
 
+if ($gender !== "") {
+    $where .= " AND d.gender = ?";
+    $params[] = $gender;
+}
+
 $from = " FROM rooms r JOIN dormitories d ON d.id = r.dormitory_id";
 
 // Барлығы қанша бөлме табылды?
@@ -126,7 +170,7 @@ $totalPages = max(1, (int) ceil($totalRooms / $perPage));
 $page = min(max(1, (int) ($_GET["page"] ?? 1)), $totalPages);
 $offset = ($page - 1) * $perPage;
 
-$sql = "SELECT r.*, d.name AS dorm_name" . $from . $where
+$sql = "SELECT r.*, d.name AS dorm_name, d.gender AS dorm_gender" . $from . $where
      . " ORDER BY " . $sortOptions[$sort][1]
      . " LIMIT " . $perPage . " OFFSET " . $offset;   // екеуі де бүтін сан (int)
 
@@ -140,6 +184,7 @@ $filters = array_filter([
     "type"   => $type,
     "dorm"   => $dormId ?: "",
     "free"   => $freeOnly ? "1" : "",
+    "gender" => isset($_GET["gender"]) ? $gender : "",
     "sort"   => $sort === "number" ? "" : $sort
 ], fn($v) => $v !== "");
 
@@ -180,6 +225,13 @@ include "header.php";
             <?php endforeach; ?>
         </select>
 
+        <select name="gender">
+            <option value="" <?= isset($_GET["gender"]) && $gender === "" ? "selected" : "" ?>>Қыздар мен ұлдар</option>
+            <?php foreach (GENDERS as $key => $label): ?>
+                <option value="<?= $key ?>" <?= $gender === $key ? "selected" : "" ?>><?= $label ?> жатақханасы</option>
+            <?php endforeach; ?>
+        </select>
+
         <select name="sort">
             <?php foreach ($sortOptions as $key => $opt): ?>
                 <option value="<?= $key ?>" <?= $sort === $key ? "selected" : "" ?>>
@@ -202,6 +254,12 @@ include "header.php";
 </section>
 
 <section class="rooms-section">
+
+    <?php if ($myDiscount > 0): ?>
+        <div class="message success">
+            Сіздің жеңілдігіңіз: <b><?= $myDiscount ?>%</b> (<?= e($me["benefit_name"]) ?>). Бағалар жеңілдікпен көрсетілген.
+        </div>
+    <?php endif; ?>
 
     <?php if ($message !== ""): ?>
         <div class="message <?= $messageType ?>">
@@ -226,7 +284,10 @@ include "header.php";
                 </div>
 
                 <div class="room-info">
-                    <h3><?= htmlspecialchars($room["dorm_name"]) ?></h3>
+                    <h3>
+                        <?= htmlspecialchars($room["dorm_name"]) ?>
+                        <span class="gender-tag <?= $room["dorm_gender"] ?>"><?= GENDERS[$room["dorm_gender"]] ?></span>
+                    </h3>
 
                     <p class="room-meta"><?= (int) $room["floor"] ?>-қабат</p>
                     <p class="room-desc"><?= htmlspecialchars($room["description"] ?? "") ?></p>
@@ -238,7 +299,10 @@ include "header.php";
                     <?php endif; ?>
 
                     <p class="price">
-                        <?= number_format($room["price_per_month"], 0, ".", " ") ?> ₸ / ай
+                        <?php if ($myDiscount > 0): ?>
+                            <span class="old-price"><?= number_format($room["price_per_month"], 0, ".", " ") ?> ₸</span>
+                        <?php endif; ?>
+                        <?= number_format(discountedPrice($room["price_per_month"], $myDiscount), 0, ".", " ") ?> ₸ / ай
                     </p>
 
                     <?php if ($room["free_places"] <= 0): ?>
@@ -247,8 +311,16 @@ include "header.php";
                     <?php elseif (!$isLoggedIn): ?>
                         <a href="login.php?need_login=1" class="book-btn">Брондау үшін кіріңіз</a>
 
+                    <?php elseif ($me["role"] !== "student"): ?>
+                        <!-- әкімші бөлме брондамайды -->
+
+                    <?php elseif ($me["gender"] !== $room["dorm_gender"]): ?>
+                        <!-- 14-апта: жынысы сәйкес келмейді — батырма басылмайды -->
+                        <button class="book-btn" disabled>Тек <?= mb_strtolower(GENDERS[$room["dorm_gender"]]) ?>ға</button>
+
                     <?php else: ?>
                         <form method="POST" action="rooms.php<?= htmlspecialchars(pageUrl($page, $filters)) ?>" class="booking-form">
+                            <?= csrfField() ?>
                             <input type="hidden" name="room_id" value="<?= (int) $room["id"] ?>">
 
                             <div class="date-row">

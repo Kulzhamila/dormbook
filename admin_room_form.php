@@ -120,9 +120,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-function e($value) {
-    return htmlspecialchars((string) $value, ENT_QUOTES, "UTF-8");
-}
+// e() функциясы енді security.php ішінде (14-апта)
 
 $pageTitle = ($isEdit ? "Бөлмені өңдеу" : "Жаңа бөлме") . " | DormBook";
 include "header.php";
@@ -143,6 +141,7 @@ include "header.php";
     <?php endif; ?>
 
     <form method="POST" action="admin_room_form.php<?= $isEdit ? "?id=" . $id : "" ?>">
+        <?= csrfField() ?>
         <label for="dormitory_id">Жатақхана</label>
         <select id="dormitory_id" name="dormitory_id" required>
             <option value="">— Таңдаңыз —</option>

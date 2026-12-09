@@ -1,9 +1,7 @@
 <?php
 // Әр беттің жоғарғы бөлігі: <head>, логотип және мәзір.
 // Қолдану: $pageTitle = "..."; include "header.php";
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once "security.php";   // қауіпсіз сессия және e(), csrfField() функциялары
 
 $pageTitle = $pageTitle ?? "DormBook — Жатақхана бөлмелерін брондау";
 $currentPage = basename($_SERVER["PHP_SELF"]);
@@ -32,6 +30,7 @@ function activeClass($page, $currentPage) {
     <nav id="nav">
         <a href="index.php"<?= activeClass("index.php", $currentPage) ?>>Басты бет</a>
         <a href="rooms.php"<?= activeClass("rooms.php", $currentPage) ?>>Бөлмелер</a>
+        <a href="reviews.php"<?= activeClass("reviews.php", $currentPage) ?>>Пікірлер</a>
 
         <?php if ($isLoggedIn && ($_SESSION["user_role"] ?? "") === "admin"): ?>
             <a href="admin_rooms.php"<?= strpos($currentPage, "admin") === 0 ? ' class="active"' : '' ?>>⚙ Әкімші панелі</a>

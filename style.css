@@ -1014,3 +1014,259 @@ td.actions form {
         grid-column: 1 / -1;
     }
 }
+
+/* =====================================================
+   14-апта: пікірлер, жеңілдіктер, жыныс, құжат жүктеу
+   ===================================================== */
+
+/* Қыздар / ұлдар белгісі */
+.gender-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+.gender-tag.female { background: #fde8f1; color: #b4236b; }
+.gender-tag.male   { background: #e4eeff; color: #2f6fed; }
+
+/* Сызылған ескі баға (жеңілдік болса) */
+.old-price {
+    display: block;
+    font-size: 14px;
+    font-weight: normal;
+    color: #9aa4b2;
+    text-decoration: line-through;
+}
+
+/* Басты беттегі жеңілдік пайызы */
+.step-number.benefit-percent {
+    width: auto;
+    padding: 0 14px;
+    border-radius: 21px;
+    background: #ffb020;
+    color: #3a2600;
+}
+.intro.center {
+    text-align: center;
+    margin-top: 22px;
+}
+.link {
+    color: #2f6fed;
+    font-weight: bold;
+}
+.review-mini p {
+    margin: 10px 0;
+    line-height: 1.5;
+    color: #364152;
+}
+.review-mini small {
+    color: #6b7686;
+}
+
+/* Жеке кабинеттегі жеңілдік блогы */
+.benefit-box {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #eef1f5;
+    text-align: left;
+}
+.benefit-box h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+.benefit-box > p {
+    margin-bottom: 14px;
+    line-height: 1.8;
+}
+.benefit-form label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+.benefit-form select,
+.benefit-form input[type=file] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5dde8;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+}
+.benefit-form button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2f6fed;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.doc-link {
+    color: #2f6fed;
+    font-weight: bold;
+}
+
+/* Әкімші: мәртебе сүзгісі */
+.status-filter {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.status-filter a {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: #f4f7fb;
+    color: #6b7686;
+    font-weight: bold;
+    font-size: 14px;
+}
+.status-filter a.active {
+    background: #2f6fed;
+    color: white;
+}
+
+/* Пікірлер беті */
+.reviews-section {
+    padding: 0 7% 60px;
+    margin-top: -40px;
+    position: relative;
+}
+.rating-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+.rating-card {
+    display: block;
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    box-shadow: 0 5px 18px #0000000d;
+}
+.rating-card:hover { border-color: #b9d0ff; }
+.rating-card.active { border-color: #2f6fed; }
+.rating-big {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 8px 0 2px;
+}
+.rating-big .stars { font-size: 18px; margin-left: 6px; }
+.rating-card small { color: #6b7686; }
+
+.stars {
+    color: #ffb020;
+    letter-spacing: 2px;
+}
+
+.reviews-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+}
+.review-card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px #0000000d;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+.review-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+.review-meta {
+    color: #6b7686;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.link-btn {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    color: #e53e3e;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.review-form-card {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px #0000000d;
+}
+.review-form-card h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+.review-form-card form > label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+.review-form-card select,
+.review-form-card textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5dde8;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+}
+.review-form-card textarea { resize: vertical; }
+.review-form-card button[type=submit] {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2f6fed;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.field-error {
+    color: #c53030;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* Жұлдызша баға қою:
+   радио батырмалар жасырылады, label-дері ★ болып көрінеді.
+   row-reverse — HTML-де 5→1 ретпен тұрса да, экранда 1→5 болып тұрады.
+   "~" селекторы таңдалған жұлдыздан кейінгі (экранда сол жақтағы) жұлдыздарды бояйды. */
+.star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+}
+.star-rating input { display: none; }
+.star-rating label {
+    font-size: 32px;
+    line-height: 1;
+    color: #d5dde8;
+    cursor: pointer;
+}
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #ffb020;
+}
+
+@media (max-width: 900px) {
+    .reviews-layout { grid-template-columns: 1fr; }
+}
+.badge.none { background: #eef1f5; color: #6b7686; }

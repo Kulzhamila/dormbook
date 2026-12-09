@@ -51,6 +51,7 @@ include "header.php";
     <div class="admin-tabs">
         <a href="admin_rooms.php" class="active">Бөлмелер</a>
         <a href="admin_bookings.php">Өтінімдер</a>
+        <a href="admin_benefits.php">Жеңілдіктер</a>
     </div>
 
     <?php if ($message !== ""): ?>
@@ -92,6 +93,7 @@ include "header.php";
 
                                 <form method="POST" action="admin_rooms.php" class="delete-form"
                                       data-confirm="№<?= htmlspecialchars($r["room_number"]) ?> бөлмесін және оның өтінімдерін өшіресіз бе?">
+                                    <?= csrfField() ?>
                                     <input type="hidden" name="delete_id" value="<?= (int) $r["id"] ?>">
                                     <button type="submit" class="cancel-btn">Жою</button>
                                 </form>
