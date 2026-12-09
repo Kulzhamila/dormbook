@@ -6,6 +6,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         "httponly" => true,    // JavaScript cookie-ді оқи алмайды (XSS арқылы ұрлаудан қорғау)
+        "secure"   => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",   // HTTPS болса — тек HTTPS арқылы
         "samesite" => "Lax"    // басқа сайттан жіберілген POST сұранысқа cookie қосылмайды
     ]);
     session_start();

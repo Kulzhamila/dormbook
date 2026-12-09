@@ -11,38 +11,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 2. Бөлмелерді бетте бірден сүзгілеу (9-аптадағы статикалық бет үшін)
-    const liveSearch = document.getElementById("liveSearch");
-    const typeFilter = document.getElementById("typeFilter");
-    const freeOnly = document.getElementById("freeOnly");
-    const rooms = document.querySelectorAll(".room-card[data-search]");
-    const emptyMessage = document.getElementById("emptyMessage");
-
-    function filterRooms() {
-        const text = liveSearch.value.toLowerCase().trim();
-        const type = typeFilter.value;
-        const onlyFree = freeOnly.checked;
-        let visible = 0;
-
-        rooms.forEach(function (room) {
-            const ok =
-                room.dataset.search.toLowerCase().includes(text) &&
-                (type === "" || room.dataset.type === type) &&
-                (!onlyFree || Number(room.dataset.free) > 0);
-
-            room.hidden = !ok;
-            if (ok) visible++;
-        });
-
-        if (emptyMessage) emptyMessage.hidden = visible !== 0;
-    }
-
-    if (liveSearch && typeFilter && freeOnly) {
-        liveSearch.addEventListener("input", filterRooms);
-        typeFilter.addEventListener("change", filterRooms);
-        freeOnly.addEventListener("change", filterRooms);
-    }
-
     // Форма астындағы қате мәтінін көрсету
     function showError(form, text, isSuccess) {
         const box = form.querySelector(".form-error");
@@ -55,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // 3. Брондау формасы: шығу күні кіру күнінен кейін болуы керек
+    // 2. Брондау формасы: шығу күні кіру күнінен кейін болуы керек
     document.querySelectorAll(".booking-form").forEach(function (form) {
         form.addEventListener("submit", function (e) {
             const start = form.querySelector("[name=start_date]").value;
@@ -68,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // 4. Тіркелу формасы: құпиясөздер сәйкес пе?
+    // 3. Тіркелу формасы: құпиясөздер сәйкес пе?
     const registerForm = document.getElementById("registerForm");
 
     if (registerForm) {
@@ -83,7 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 7. Пікір формасы (14-апта): жұлдызша таңдалды ма?
+    // 4. Пікір формасы (14-апта): жұлдызша таңдалды ма?
     const reviewForm = document.getElementById("reviewForm");
 
     if (reviewForm) {
@@ -101,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 8. Құжат жүктеу (14-апта): түрі мен көлемін жібермей тұрып тексеру
+    // 5. Құжат жүктеу (14-апта): түрі мен көлемін жібермей тұрып тексеру
     const docInput = document.getElementById("document");
 
     if (docInput) {
@@ -125,23 +93,4 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
-
-    // 5. Кіру формасы (9-апта, статикалық): email мен құпиясөзді тексеру
-    const staticLogin = document.getElementById("staticLoginForm");
-
-    if (staticLogin) {
-        staticLogin.addEventListener("submit", function (e) {
-            e.preventDefault();
-            const email = document.getElementById("email").value.trim();
-            const pass = document.getElementById("password").value;
-
-            if (!email.includes("@")) {
-                showError(staticLogin, "Email мекенжайын дұрыс енгізіңіз.");
-            } else if (pass.length < 8) {
-                showError(staticLogin, "Құпиясөз кемінде 8 таңба болуы керек.");
-            } else {
-                showError(staticLogin, "Форма дұрыс толтырылды. Серверлік тексеру келесі кезеңде қосылады.", true);
-            }
-        });
-    }
 });
